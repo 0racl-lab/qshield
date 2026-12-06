@@ -1,6 +1,25 @@
 # QShield
 
-A shared security pool for Qubic smart contracts, written as a Qubic (QPI) contract. One pool pays for two things:
+**In short:** QShield is a shared fund that pays for security audits of new Qubic smart contracts and pays bug hunters who find problems in live ones.
+
+**The problem.** On Qubic, nobody reliably pays for contract security:
+- Audits are optional, and there's no money set aside for them before a contract launches.
+- After launch, there's no standing bounty fund. Shareholders won't give up revenue for one, so someone who finds a bug has no guaranteed reward for reporting it instead of exploiting it.
+- If a contract is exploited, its users and shareholders carry the whole loss.
+
+**What QShield does.** It holds one pool of QU, funded by donations or a Computor Controlled Fund allocation, and uses it in two ways:
+1. **Before launch, it helps pay for an audit.** A team puts in its share and the pool matches part of it. The money sits in escrow until the auditor delivers. The auditor posts a deposit it loses if the work is late or rejected.
+2. **After launch, it pays bug bounties.** A bug hunter registers a fingerprint (hash) of their report on-chain, which proves they found it first without revealing the bug. A small review council rates how serious it is, and the contract pays a fixed share of that contract's cover. Better-audited contracts get higher cover.
+
+**How it stays trustworthy.**
+- There's no admin key. The contract enforces the money rules itself.
+- The review council can only approve or reject what's in front of it, and large payouts need a vote by Qubic's computors.
+- Computors also choose the council members and set every limit.
+- Money that isn't used within a set time is burned, so the pool can't quietly turn into a slush fund.
+
+---
+
+QShield is written as a Qubic (QPI) contract. One pool pays for two things:
 
 - **Audit matching, before launch.** A team opens an audit vault, pays its share of an independent audit and asks the pool to match part of it. The auditor posts a bond, is paid in two stages, and loses part of the bond if the report is rejected or late. An accepted report records the audited source hash as covered.
 - **Bug bounties, after launch.** A whitehat commits a hash of a report against a covered contract. The review council rates it, and the payout is a set share of that contract's cap. Large payouts go to a computor vote.
