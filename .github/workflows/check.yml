@@ -1,0 +1,43 @@
+name: check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  contract-verify:
+    name: contract-verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: qubic/contract-verify@v1.2.5
+        with:
+          filepaths: 'QShield.h'
+
+  typecheck:
+    name: type-check against qubic/core
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          repository: qubic/core
+          path: .core
+      - name: g++ and clang
+        run: |
+          C=.core
+          for cc in g++ clang++; do
+            $cc -std=c++20 -fsyntax-only -mavx2 -I . -I $C -I $C/src -I $C/src/contracts \
+              -I $C/lib/platform_common -I $C/lib/platform_os core-integration/qshield_typecheck.cpp
+          done
+
+  tests:
+    name: tests (ASan + UBSan) and mutation check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo apt-get update && sudo apt-get install -y libgtest-dev
+      - name: test suite
+        run: SAN="-fsanitize=address,undefined -fno-sanitize-recover=undefined" test/run.sh --gtest_brief=1
+      - name: mutation check
+        run: python3 test/mutations.py
